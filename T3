@@ -1,0 +1,71 @@
+laberinto = [
+    [1, 1, 1, 1, 99, 1, 1, 1, 1],
+    [1, 99, 99, 1, 99, 1, 99, 1, 99],
+    [1, 1, 99, 1, 1, 1, 99, 1, 99],
+    [99, 1, 99, 1, 99, 99, 99, 1, 99],
+    [1, 1, 99, -1, 1, 1, 1, 3, 99],
+    [-2, 99, 99, 1, 99, 99, 99, 1, 1],
+    [1, 99, 1, -1, 1, 1, 1, 1, 99],
+    [1, 99, 99, 99, 99, 2, 99, 1, 99],
+    ['F', 1, 3, 1, 1, 1, 99, 1, 1]
+]
+inicio = (0, 8)   
+fin = (8, 0)     
+energia = 18
+def mostrarMatiz(matriz):
+    print("\n============== Laberinto ==============")
+    for fila in matriz:
+        linea = ""
+        for celda in fila:
+            linea += f"{str(celda):>4}"
+        print(linea)
+    print()
+
+def matrizCamino(filas, columnas):
+    matriz = []
+    for i in range(filas):
+        fila = []
+        for j in range(columnas):
+            fila.append("0")
+        matriz.append(fila)
+    return matriz
+def movimientos(x, y):
+    if x < 0:
+        return False
+    if y < 0:
+        return False
+    if x >= len(laberinto):
+        return False
+    if y >= len(laberinto[0]):
+        return False
+    if laberinto[x][y] == 99:
+
+        return False
+    return True
+
+def backtrakin(x, y, energia, camino):
+    if (x, y) == fin:
+        camino[x][y] = "x"
+        return True
+    if not movimientos(x, y):
+        return False
+    if camino[x][y] == "x":
+        return False
+    valor = laberinto[x][y]
+    if (x, y) != inicio and valor != 'F':
+        energia -= valor
+        if energia < 0:
+            return False
+    camino[x][y] = "x"
+    if backtrakin(x, y-1, energia, camino): return True
+    if backtrakin(x+1, y, energia, camino): return True
+    if backtrakin(x-1, y, energia, camino): return True
+    if backtrakin(x, y+1, energia, camino): return True
+    camino[x][y] = "0"
+    return False
+
+mostrarMatiz(laberinto)
+camino = matrizCamino(9, 9)
+resultado = backtrakin(inicio[0], inicio[1], energia, camino)
+print("\nCamino encontrado :D " if resultado else "No se encontro cmaino :c")
+mostrarMatiz(camino)
